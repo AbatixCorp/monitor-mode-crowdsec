@@ -4,3 +4,6 @@
 local/policies.yaml
 local/hosts.yaml
 local/web_ui_password
+# Host-specific acquisition configs (mounted read-only into the crowdsec container).
+local/acquis.d/*
+!local/acquis.d/.gitkeep

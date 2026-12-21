@@ -5,6 +5,9 @@ services:
       GID: "1000"
     volumes:
       - crowdsec-data:/var/lib/crowdsec/data
+      # Drop host-specific acquisition configs in local/acquis.d (gitignored);
+      # they are mounted read-only into the container.
+      - ./local/acquis.d:/etc/crowdsec/acquis.d:ro
     restart: unless-stopped
 
   crowdsec-web-ui:

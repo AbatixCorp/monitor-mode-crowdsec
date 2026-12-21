@@ -17,6 +17,8 @@ local/
   policies.yaml      # gitignored — your policies (cp policies.yaml.example)
   hosts.yaml         # gitignored — your host-level config (cp hosts.yaml.example)
   web_ui_password    # gitignored — watcher secret for the web UI
+  acquis.d/          # gitignored drop-in directory (mounted into the container)
+                     # drop any /etc/crowdsec/acquis.d/*.yaml configs there
 ```
 
 `.env` (the ZeroTier address and port) and `local/` (policies, hosts,
@@ -49,6 +51,31 @@ docker compose up -d
 ```
 
 Open `http://${ZT_IP}:${ZT_PORT}/` (ZeroTier-connected clients only).
+
+## Host-specific acquisition configs
+
+Drop configs for `/etc/crowdsec/acquis.d/` into `local/acquis.d/`. The directory
+is bind-mounted read-only into the crowdsec container and is re-read on
+restart, so host-specific log sources survive container recreation. The
+directory is tracked in this repo (via `.gitkeep`) but its contents are
+gitignored — host-specific drop-ins never dirty the repo.
+
+To wire a real log source in, drop a YAML file there matching your datasource
+(see the CrowdSec acquisition docs for the exact schema — the built-in docker
+datasource is a good fit for services running in Docker), e.g.:
+
+```yaml
+version: "1"
+source: docker
+mode: tail
+labels:
+  type: docker
+container_name:
+  - your-container-name
+```
+
+Then `docker compose restart crowdsec`.
+
 
 ## Updating policies and hosts
 
