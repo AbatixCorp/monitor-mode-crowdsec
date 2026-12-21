@@ -1,0 +1,38 @@
+services:
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.3
+    environment:
+      GID: "1000"
+    volumes:
+      - crowdsec-data:/var/lib/crowdsec/data
+    restart: unless-stopped
+
+  crowdsec-web-ui:
+    image: ghcr.io/theduffman85/crowdsec-web-ui:2026.12.11
+    ports:
+      # The web UI binds to exactly one address: this host's ZeroTier IP.
+      # Nothing is published on 0.0.0.0 or the public internet.
+      - "${ZT_IP}:${ZT_PORT:-18082}:3000"
+    environment:
+      CONFIG_INSTANCE_NAME: ${INSTANCE_NAME:-monitor-mode}
+      CONFIG_INSTANCE_LAPI_URL: http://crowdsec:8080
+      CONFIG_INSTANCE_LAPI_AUTH_USERNAME: crowdsec-web-ui
+      CONFIG_INSTANCE_LAPI_AUTH_PASSWORD_FILE: /run/secrets/web_ui_password
+      CONFIG_INSTANCE_METRICS_URL: http://crowdsec:6060/metrics
+      CONFIG_UI_READ_ONLY: "true"
+      CONFIG_AUTH_ENABLED: "true"
+      CONFIG_UPDATES_ENABLED: "false"
+    secrets: [web_ui_password]
+    volumes:
+      - web-ui-data:/app/data
+    depends_on:
+      - crowdsec
+    restart: unless-stopped
+
+secrets:
+  web_ui_password:
+    file: ./local/web_ui_password
+
+volumes:
+  crowdsec-data:
+  web-ui-data:

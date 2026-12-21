@@ -1,0 +1,6 @@
+# Local operational data — gitignored so the repo stays clean.
+# Copy local/*.example to local/* and edit there.
+.env
+local/policies.yaml
+local/hosts.yaml
+local/web_ui_password

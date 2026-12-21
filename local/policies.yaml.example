@@ -1,0 +1,17 @@
+# policies.yaml — HOST-LEVEL / POLICY configuration (gitignored, edit freely)
+#
+# Copy local/policies.yaml.example to local/policies.yaml and edit there.
+# Nothing here is wired up yet — this is a monitor-only stack.
+# When you wire monitor mode up, put the scenario/policy definitions you want
+# consumed into local/policies.yaml. They are NOT auto-loaded; deployment wiring
+# is intentionally out of scope for this repo.
+
+version: "1"
+comment: "Replace with your local policy set. Not loaded by the stack as-is."
+
+policies: []
+# Example (intentionally commented):
+# policies:
+#   - name: api-login-bruteforce
+#     type: scenario
+#     file: /etc/crowdsec/scenarios/api-login-bruteforce.yaml

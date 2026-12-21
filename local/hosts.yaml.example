@@ -1,0 +1,17 @@
+# hosts.yaml — HOST-LEVEL configuration (gitignored, edit freely)
+#
+# Copy local/hosts.yaml.example to local/hosts.yaml and edit there.
+# This stack monitors nothing — keep the host list empty until you wire
+# traffic in. One entry per host you want CrowdSec to watch.
+
+version: "1"
+comment: "Add hosts here only when a real acquisition target exists."
+
+hosts: []
+# Example (intentionally commented):
+# hosts:
+#   - name: example.internal
+#     ip: 192.0.2.10            # RFC 5737 test-net — replace with a real host
+#     acquisition: nginx         # or sshd / docker / ...
+#     target: /var/log/nginx/access.log.txt
+#     enabled: false             # start disabled; flip once the target is verified
