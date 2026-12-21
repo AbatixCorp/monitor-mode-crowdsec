@@ -22,7 +22,7 @@ services:
       CONFIG_INSTANCE_LAPI_AUTH_USERNAME: crowdsec-web-ui
       CONFIG_INSTANCE_LAPI_AUTH_PASSWORD_FILE: /run/secrets/web_ui_password
       CONFIG_INSTANCE_METRICS_URL: http://crowdsec:6060/metrics
-      CONFIG_UI_READ_ONLY: "true"
+      CONFIG_UI_READ_ONLY: "false"
       CONFIG_AUTH_ENABLED: "true"
       CONFIG_UPDATES_ENABLED: "false"
     secrets: [web_ui_password]
