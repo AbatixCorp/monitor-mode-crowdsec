@@ -37,7 +37,7 @@ cp local/hosts.yaml.example     local/hosts.yaml
 # 3. Bring up the engine first (the web UI needs a watcher to log in)
 docker compose up -d crowdsec
 
-# 4. Register a dedicated read-only watcher and capture its password
+# 4. Register a dedicated watcher and capture its password
 (umask 077; set -C
  docker compose exec -T crowdsec sh -ec '
   file=$(mktemp)
@@ -51,6 +51,38 @@ docker compose up -d
 ```
 
 Open `http://${ZT_IP}:${ZT_PORT}/` (ZeroTier-connected clients only).
+
+## Authenticated UI management
+
+`CONFIG_UI_READ_ONLY: "false"` enables administrator management, including
+**Settings → Branding**. `CONFIG_AUTH_ENABLED: "true"` remains required;
+existing accounts, roles, branding, and watcher credentials are preserved.
+Users still need an administrator account to change branding. Disabling the
+deployment-wide read-only flag does not promote a read-only user.
+
+UI management and enforcement are separate: this stack still has no bouncer.
+Authorized UI users can manage native CrowdSec state, subject to account roles
+and LAPI permissions; this change does not broaden LAPI trusted IPs.
+
+Merge changes into `master` before deploying. From the server checkout, using
+its existing Compose environment and host-specific overrides:
+
+```bash
+git fetch origin master
+git switch master
+git pull --ff-only origin master
+docker compose config --quiet
+docker compose up -d --no-deps --no-build crowdsec-web-ui
+```
+
+Recreate only the UI for this change; do not restart the engine or applications.
+Verify startup reports `Read-only Mode: Disabled`, `/api/health` and
+`/api/health/lapi` return 200, and unauthenticated `/api/config` still returns 401.
+Sign in as an administrator to review **Settings → Branding**.
+
+Rollback through a branch merged into `master`: restore `CONFIG_UI_READ_ONLY`
+to `"true"`, pull the merged branch, and repeat the UI-only Compose command.
+Do not remove the data volume or reset accounts/branding.
 
 ## Host-specific acquisition configs
 
@@ -100,5 +132,5 @@ docker compose down -v
 ```
 
 **Do not wire this stack to production hosts.** The watcher password is not
-a production credential. The dashboard defaults to read-only + auth-enabled;
-do not loosen it for local convenience.
+a production credential. The dashboard requires authentication and defaults to
+role-controlled management. Keep authentication and private bindings enabled.
